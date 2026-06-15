@@ -1,5 +1,9 @@
+# local agent tooling (not for submission)
+.agents/
+
 # binaries are distributed separately per phase (NOT in the public repo)
 bin/
+observathon-score
 # python / runtime
 __pycache__/
 *.pyc

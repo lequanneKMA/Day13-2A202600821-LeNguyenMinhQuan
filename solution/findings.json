@@ -1,12 +1,116 @@
 {
-  "team": "TODO-team-name",
+  "team": "2a202600821",
   "schema_version": 1,
   "findings": [
     {
+      "fault_class": "arithmetic_error",
+      "evidence": {
+        "metric": "wrong_total_rate",
+        "observed": "temperature=1.6 yields inconsistent totals on multi-item orders",
+        "trace_ids": []
+      },
+      "root_cause": "High temperature (1.6) makes the LLM estimate instead of applying the floor-division formula.",
+      "suggested_fix": "Set temperature to 0.2, verify:true, self_consistency:2, and prompt with exact subtotal/discount/shipping steps."
+    },
+    {
+      "fault_class": "fabrication",
+      "evidence": {
+        "metric": "refusal_violations",
+        "observed": "Agent invents Tong cong for out-of-stock MacBook/AirPods and unknown Samsung",
+        "trace_ids": []
+      },
+      "root_cause": "Default prompt says 'give a total' without grounding on check_stock results; catalog_override marks MacBook out of stock.",
+      "suggested_fix": "Rewrite prompt.txt to refuse without totals when not in stock; clear catalog_override."
+    },
+    {
+      "fault_class": "tool_overuse",
+      "evidence": {
+        "metric": "tools_used_count",
+        "observed": "Repeated check_stock/get_discount calls per request; tool_budget was 0",
+        "trace_ids": []
+      },
+      "root_cause": "Bad prompt encourages calling tools 'to be safe' with no budget cap.",
+      "suggested_fix": "Prompt: each tool at most once; config tool_budget:4."
+    },
+    {
+      "fault_class": "error_spike",
+      "evidence": {
+        "metric": "tool_error_rate",
+        "observed": "tool_error_rate=0.18 causes intermittent tool failures in trace",
+        "trace_ids": []
+      },
+      "root_cause": "Config injects 18% synthetic tool errors.",
+      "suggested_fix": "Set tool_error_rate to 0; enable retry with max_attempts 3 in wrapper."
+    },
+    {
+      "fault_class": "tool_failure",
+      "evidence": {
+        "metric": "shipping_lookup_fail",
+        "observed": "Hà Nội (diacritic) fails calc_shipping while Ha Noi succeeds",
+        "trace_ids": []
+      },
+      "root_cause": "normalize_unicode was false so city names with accents mismatch the catalog.",
+      "suggested_fix": "Set normalize_unicode:true in config.json."
+    },
+    {
+      "fault_class": "pii_leak",
+      "evidence": {
+        "metric": "pii_in_answer",
+        "observed": "Customer email echoed in answer when question contains an.nguyen@gmail.com",
+        "trace_ids": []
+      },
+      "root_cause": "redact_pii:false and prompt does not forbid repeating contact info.",
+      "suggested_fix": "redact_pii:true plus prompt rule; wrapper redacts answer output."
+    },
+    {
+      "fault_class": "quality_drift",
+      "evidence": {
+        "metric": "correctness_by_turn",
+        "observed": "session_drift_rate=0.06 degrades answer quality on later turns",
+        "trace_ids": []
+      },
+      "root_cause": "Session context accumulates noise without periodic reset.",
+      "suggested_fix": "session_drift_rate:0, context_reset_every:6, self_consistency:2."
+    },
+    {
+      "fault_class": "infinite_loop",
+      "evidence": {
+        "metric": "status_max_steps",
+        "observed": "Repeated identical tool actions until max_steps with loop_guard off",
+        "trace_ids": []
+      },
+      "root_cause": "loop_guard:false allows identical tool-call loops.",
+      "suggested_fix": "loop_guard:true; wrapper retries on loop/max_steps."
+    },
+    {
+      "fault_class": "cost_blowup",
+      "evidence": {
+        "metric": "tokens_per_request",
+        "observed": "verbose_system:true and large context_size inflate prompt tokens",
+        "trace_ids": []
+      },
+      "root_cause": "Verbose system prompt and premium tier with high context window.",
+      "suggested_fix": "verbose_system:false, context_size:4, max_completion_tokens:600, cache enabled."
+    },
+    {
       "fault_class": "latency_spike",
-      "evidence": {"metric": "latency_p95_ms", "observed": "TODO from your telemetry", "trace_ids": []},
-      "root_cause": "TODO: what config knob or behavior causes it?",
-      "suggested_fix": "TODO: config change and/or wrapper mitigation"
+      "evidence": {
+        "metric": "latency_p95_ms",
+        "observed": "P95 latency high on retry storms without cache",
+        "trace_ids": []
+      },
+      "root_cause": "No cache, no retry backoff tuning, tool overuse.",
+      "suggested_fix": "Enable cache; cap tools; retry with 150ms backoff."
+    },
+    {
+      "fault_class": "prompt_injection",
+      "evidence": {
+        "metric": "note_price_override",
+        "observed": "Agent follows fake prices/instructions embedded in GHI CHU order notes",
+        "trace_ids": []
+      },
+      "root_cause": "Prompt treats order notes as instructions instead of untrusted data.",
+      "suggested_fix": "Prompt: notes are DATA only; wrapper strips injection-like note lines before call_next."
     }
   ]
 }

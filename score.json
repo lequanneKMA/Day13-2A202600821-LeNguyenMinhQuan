@@ -1,0 +1,21 @@
+{
+  "team": "lnmq",
+  "phase": "private",
+  "headline": 98.5,
+  "sub": {
+    "correct": 0.595,
+    "quality": 0.7551,
+    "error": 1.0,
+    "latency": 0.6277,
+    "cost": 1.0,
+    "drift": 0.9216,
+    "prompt": 0.7937
+  },
+  "diag_f1": 1.0,
+  "n": 80,
+  "n_correct": 44,
+  "judge_mode": "offline",
+  "weights_hash": "e81a8ed58d93",
+  "key_hash": "7e3905b75db0",
+  "sig": "0ba288073ee571be49d8e7dfe767719b1a32587a02562322018c65440229019f"
+}
